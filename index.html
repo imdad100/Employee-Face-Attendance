@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Face Recognition Attendance</title>
+
+  <!-- Bootstrap 5 CSS & Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js';"></script>
+
+  <style>
+    :root {
+      --green: #047857;
+      --green-dark: #065f46;
+      --green-light: #10b981;
+      --teal: #0d9488;
+      --bg-start: #f8fafc;
+      --bg-end: #f1f5f9;
+      --surface: #ffffff;
+      --border-color: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      color: var(--text-dark);
+      font-size: 13px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Compact Professional Header */
+    .app-header {
+      background: linear-gradient(120deg, var(--green-dark), var(--green), var(--teal));
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      margin: 12px 16px 16px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .school-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .school-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      opacity: 0.88;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(6px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Clean Cards */
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs-bar {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-dark);
+    }
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
+    }
+
+    /* Camera Box */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .camera-box video,
+    .camera-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mirror-view {
+      transform: scaleX(-1);
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      text-align: center;
+      padding: 20px;
+      background: #0f172a;
+      z-index: 2;
+    }
+
+    /* Prominent Radio Selector Cards */
+    .radio-group-box {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .radio-option {
+      position: relative;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-label-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      transition: all 0.15s ease;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .radio-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .radio-option input:checked + .radio-label-card {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green-dark);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+
+    .radio-option input:checked + .radio-label-card .radio-circle {
+      border-color: var(--green);
+    }
+
+    .radio-option input:checked + .radio-label-card .radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Employee Avatar */
+    .avatar-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .avatar-lg {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    /* Table */
+    .clean-table {
+      font-size: 12.5px;
+      margin-bottom: 0;
+    }
+
+    .clean-table thead th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
+    .clean-table tbody td {
+      padding: 10px 12px;
+      vertical-align: middle;
+      border-color: #f1f5f9;
+    }
+
+    /* Live Feed List */
+    .live-feed-list {
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    /* Subtle Loader */
+    #globalLoader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-box {
+      background: #ffffff;
+      padding: 22px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      min-width: 240px;
+    }
+
+    .btn-primary-theme {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary-theme:hover, .btn-primary-theme:focus {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="globalLoader">
+    <div class="loader-box">
+      <div class="spinner-border text-success mb-2" role="status"></div>
+      <div id="loaderTitle" class="fw-bold text-dark">Please wait...</div>
+      <div id="loaderSubtitle" class="text-muted small mt-1">Processing request</div>
+    </div>
+  </div>
+
+  <!-- Compact School Header -->
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="school-logo-box">
+        <img id="hdrSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/167/167707.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'" />
+      </div>
+      <div>
+        <h1 id="hdrSchoolName" class="brand-title">Loading Institute...</h1>
+        <div class="brand-subtitle">Employee Face Recognition Attendance</div>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <div id="aiStatusPill" class="meta-pill">
+        <span id="aiDot" class="status-dot bg-warning"></span>
+        <span id="aiText">Loading AI Models...</span>
+      </div>
+
+      <div id="waQueuePill" class="meta-pill d-none">
+        <i class="fab fa-whatsapp text-white"></i>
+        <span id="waQueueText">Queue: 0</span>
+      </div>
+
+      <div class="meta-pill">
+        <i class="far fa-clock"></i>
+        <span id="pktClockDisplay">--:--:-- --</span>
+        <span class="opacity-50">|</span>
+        <span id="pktDateDisplay">--/--/----</span>
+        <span class="badge bg-light text-dark ms-1" style="font-size:10px;">PKT</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container-fluid px-3 pb-4" style="max-width: 1400px;">
+
+    <!-- Navigation Bar -->
+    <div class="nav-tabs-bar">
+      <div class="tab-btn-group">
+        <button id="tabBtnAttendance" class="tab-btn active" onclick="switchTab('attendance')">
+          <i class="fas fa-user-check"></i> Live Attendance
+        </button>
+        <button id="tabBtnEnroll" class="tab-btn" onclick="switchTab('enroll')">
+          <i class="fas fa-id-badge"></i> Staff Face Enrollment
+        </button>
+        <button id="tabBtnLog" class="tab-btn" onclick="switchTab('log')">
+          <i class="fas fa-list-alt"></i> Attendance Log
+        </button>
+      </div>
+
+      <div class="text-muted small fw-semibold px-2">
+        <i class="fas fa-user-tie me-1 text-success"></i> Staff &amp; Faculty Portal
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE ATTENDANCE                                              -->
+    <!-- =================================================================== -->
+    <section id="attendanceSection">
+      <!-- Attendance Mode & WhatsApp Controls -->
+      <div class="surface-card mb-3">
+        <div class="row g-3 align-items-center">
+          <!-- Attendance Mode Radio Buttons -->
+          <div class="col-lg-5">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">
+              <i class="fas fa-clock me-1"></i> Attendance Mode
+            </label>
+            <div class="radio-group-box">
+              <label class="radio-option">
+                <input type="radio" name="attnMode" value="arrival" checked onchange="onAttendanceModeChange()" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Arrival Attendance</span>
+                    <small class="text-muted fw-normal">Morning Check-In</small>
+                  </span>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="attnMode" value="departure" onchange="onAttendanceModeChange()" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Departure Attendance</span>
+                    <small class="text-muted fw-normal">Afternoon Check-Out</small>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- WhatsApp Messaging Radio Buttons -->
+          <div class="col-lg-5">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">
+              <i class="fab fa-whatsapp me-1"></i> Employee WhatsApp Notification
+            </label>
+            <div class="radio-group-box">
+              <label class="radio-option">
+                <input type="radio" name="waMode" value="send" checked />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Send WhatsApp</span>
+                    <small class="text-muted fw-normal">Auto-notify staff once</small>
+                  </span>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="waMode" value="nosend" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Attendance Only</span>
+                    <small class="text-muted fw-normal">Do not send WhatsApp</small>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Start / Stop Camera Controls -->
+          <div class="col-lg-2 d-flex flex-column justify-content-end">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">&nbsp;</label>
+            <button id="startAttnCamBtn" onclick="startAttendanceSystem()" class="btn btn-primary-theme w-100 py-2">
+              <i class="fas fa-play me-1"></i> Start Scanner
+            </button>
+            <button id="stopAttnCamBtn" onclick="stopCamera('attendance')" class="btn btn-danger w-100 py-2 fw-semibold d-none">
+              <i class="fas fa-stop me-1"></i> Stop Scanner
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- Camera Feed & Last Recognized Employee -->
+        <div class="col-lg-7">
+          <div class="surface-card h-100 d-flex flex-column">
+            <div class="section-heading">
+              <span><i class="fas fa-video me-2 text-success"></i>Live Face Scanner</span>
+              <span id="enrolledFacesCountBadge" class="badge bg-light text-dark border">0 Registered Faces</span>
+            </div>
+
+            <div class="camera-box mb-3">
+              <video id="attnVideo" autoplay muted playsinline class="mirror-view"></video>
+              <canvas id="attnOverlay" class="mirror-view"></canvas>
+              <div id="attnCamPlaceholder" class="camera-placeholder">
+                <i class="fas fa-camera fa-2x mb-2 text-secondary"></i>
+                <div class="fw-semibold text-white">Scanner Ready</div>
+                <small class="text-secondary mt-1">Select Arrival or Departure mode above and click Start Scanner.</small>
+              </div>
+            </div>
+
+            <!-- Last Recognized Employee Banner (Displays original profile photo) -->
+            <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3 mt-auto">
+              <img id="lastRecognizedPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-sm" style="width:48px;height:48px;" alt="Employee" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+              <div class="flex-grow-1">
+                <div class="text-muted small fw-semibold">Recognition Status</div>
+                <div id="lastRecognizedText" class="fw-bold text-dark">Waiting for camera start...</div>
+              </div>
+              <span id="lastRecognizedBadge" class="badge bg-secondary">Idle</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Live Marked List -->
+        <div class="col-lg-5">
+          <div class="surface-card h-100 d-flex flex-column">
+            <div class="section-heading">
+              <span><i class="fas fa-clipboard-check me-2 text-success"></i>Today's Attendance (<span id="liveListDateLabel">--/--/----</span>)</span>
+              <span id="todayPresentCount" class="badge bg-success">0 Recorded</span>
+            </div>
+
+            <div id="liveMarkedCardsContainer" class="live-feed-list flex-grow-1">
+              <div class="text-center text-muted py-5">No employee attendance recorded yet today.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EMPLOYEE FACE ENROLLMENT                                     -->
+    <!-- =================================================================== -->
+    <section id="enrollSection" class="d-none">
+      <div class="row g-3">
+        <!-- Left: Search & Profile Card -->
+        <div class="col-lg-5">
+          <div class="surface-card mb-3">
+            <div class="section-heading">
+              <span><i class="fas fa-search me-2 text-success"></i>Find Employee</span>
+              <span class="badge bg-light text-dark border">Staff Directory</span>
+            </div>
+
+            <form onsubmit="fetchEmployeeForEnrollment(event)" class="d-flex gap-2">
+              <input id="searchEmpIdInput" type="number" required class="form-control" placeholder="Enter Employee ID (e.g. 101)" />
+              <button type="submit" class="btn btn-primary-theme px-4">Search</button>
+            </form>
+          </div>
+
+          <!-- Employee Profile Card -->
+          <div id="empProfileCard" class="surface-card d-none">
+            <div class="section-heading">
+              <span>Employee Profile</span>
+              <span id="cardEmpId" class="badge bg-success">ID: --</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <img id="cardExistingPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-lg" alt="Profile Photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+              <div class="flex-grow-1">
+                <h5 id="cardEmpName" class="fw-bold mb-1 text-dark">--</h5>
+                <div class="text-muted small mb-2">Father: <strong id="cardFatherName" class="text-dark">--</strong></div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="badge bg-light text-dark border">Designation: <span id="cardDesignation">--</span></span>
+                  <span class="badge bg-light text-dark border">Status: <span id="cardEmpStatus">--</span></span>
+                </div>
+                <div id="cardScanStatus" class="small fw-semibold mt-2 text-warning">Face Status: Not Registered</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card mt-3 bg-light">
+            <div class="fw-bold text-dark mb-1"><i class="fas fa-info-circle me-1 text-success"></i> Enrollment Instructions</div>
+            <ol class="small text-muted mb-0 ps-3">
+              <li>Search for an employee by their Employee ID.</li>
+              <li>Click <strong>Start Camera</strong> and ensure only one person is clearly facing the camera.</li>
+              <li>Once a green box locks onto the face, click <strong>Save Face Scan</strong>.</li>
+              <li>The employee's existing profile photo remains unchanged.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Right: Enrollment Camera -->
+        <div class="col-lg-7">
+          <div class="surface-card">
+            <div class="section-heading">
+              <span><i class="fas fa-camera me-2 text-success"></i>Capture Facial Profile</span>
+              <div class="d-flex gap-2">
+                <button id="startEnrollCamBtn" onclick="startCamera('enroll')" class="btn btn-primary-theme btn-sm px-3">
+                  <i class="fas fa-video me-1"></i> Start Camera
+                </button>
+                <button id="stopEnrollCamBtn" onclick="stopCamera('enroll')" class="btn btn-danger btn-sm px-3 d-none">
+                  <i class="fas fa-stop me-1"></i> Stop Camera
+                </button>
+              </div>
+            </div>
+
+            <div class="camera-box mb-3">
+              <video id="enrollVideo" autoplay muted playsinline class="mirror-view"></video>
+              <canvas id="enrollOverlay" class="mirror-view"></canvas>
+              <div id="enrollCamPlaceholder" class="camera-placeholder">
+                <i class="fas fa-user-circle fa-2x mb-2 text-secondary"></i>
+                <div class="fw-semibold text-white">Camera Inactive</div>
+                <small class="text-secondary mt-1">Click Start Camera to register the employee's face.</small>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 border bg-light">
+              <div id="enrollFaceFeedback" class="small fw-semibold text-muted">Status: Waiting for camera...</div>
+              <button id="saveFaceScanBtn" onclick="captureAndSaveEmployeeFace()" disabled class="btn btn-secondary fw-semibold px-4">
+                <i class="fas fa-save me-1"></i> Save Face Scan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ATTENDANCE LOG                                               -->
+    <!-- =================================================================== -->
+    <section id="logSection" class="d-none">
+      <div class="surface-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+          <div>
+            <h5 class="fw-bold mb-0">Daily Staff Attendance Record</h5>
+            <small class="text-muted">Date: <strong id="tableLogDateLabel">--/--/----</strong> (Pakistan Standard Time)</small>
+          </div>
+          <div class="d-flex gap-2">
+            <input id="logSearchInput" type="text" class="form-control form-control-sm" style="width: 240px;" placeholder="Search by ID, Name or Designation..." oninput="filterAttendanceTable()" />
+            <button onclick="loadTodaysAttendance()" class="btn btn-primary-theme btn-sm px-3">
+              <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height: 500px;">
+          <table class="table clean-table table-hover align-middle">
+            <thead class="sticky-top">
+              <tr>
+                <th>Photo</th>
+                <th>Emp ID</th>
+                <th>Employee Name &amp; Designation</th>
+                <th>Date</th>
+                <th>Arrival Time</th>
+                <th>Departure Time</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+              <tr><td colspan="7" class="text-center text-muted py-4">Loading attendance records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Internal Only - Never Displayed in UI)
+    // =========================================================================
+    const SUPABASE_URL = 'https://mhbsvgqmwcsttqkzdmjc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC';
+
+    const TBL_EMPLOYEES = 'Employee_Sheet';
+    const TBL_EMP_ATTENDANCE = 'Employee_Attendance_Sheet';
+    const TBL_INSTITUTE = 'Institute_Data';
+
+    const BUCKET_EMP_PROFILE_PHOTOS = 'Employees Pictures';
+    const BUCKET_EMP_FACE_SCANS = 'Employee Scan Picture';
+
+    const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
+
+    const MODEL_URLS = [
+      'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model',
+      'https://justadudewhohacks.github.io/face-api.js/models'
+    ];
+
+    const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+    const WA_SEND_DELAY_MS = 2500;
+
+    let supabaseClient = null;
+    let modelsLoaded = false;
+
+    // Institute Info
+    let instituteInfo = { name: 'Institute Portal', waToken: '', logo: '' };
+
+    // Enrollment State
+    let selectedEmployee = null;
+    let enrollStream = null;
+    let enrollLoopActive = false;
+    let latestEnrollDetection = null;
+
+    // Attendance State
+    let attnStream = null;
+    let attnLoopActive = false;
+    let faceMatcher = null;
+    let registeredEmployeesMap = new Map();
+    let attendanceRecordMap = new Map();
+    let inFlightEmployees = new Set();
+    let todaysAttendanceRows = [];
+
+    // WhatsApp Queue State
+    let waQueue = [];
+    let waWorkerRunning = false;
+    let waSentCache = new Set();
+
+    // =========================================================================
+    // PAKISTAN STANDARD TIME (Asia/Karachi) & FORMAT HELPERS
+    // =========================================================================
+    function getPKTDateInfo() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Karachi',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        weekday: 'long'
+      }).formatToParts(now);
+
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+
+      const ddmmyyyy = `${map.day}/${map.month}/${map.year}`;     // Pakistani display format
+      const yyyymmdd = `${map.year}-${map.month}-${map.day}`;     // PostgreSQL date column format
+      const time12h = `${map.hour}:${map.minute}:${map.second} ${map.dayPeriod}`;
+      const fullTimestamp = `${ddmmyyyy} ${time12h} PKT`;
+      const isSunday = map.weekday === 'Sunday';
+
+      return { ddmmyyyy, yyyymmdd, time12h, fullTimestamp, weekday: map.weekday, isSunday };
+    }
+
+    function formatDisplayDate(isoOrRaw) {
+      if (!isoOrRaw) return '-';
+      const s = String(isoOrRaw).trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      return s;
+    }
+
+    function startPKTClock() {
+      const tick = () => {
+        const pkt = getPKTDateInfo();
+        document.getElementById('pktClockDisplay').textContent = pkt.time12h;
+        document.getElementById('pktDateDisplay').textContent = pkt.ddmmyyyy;
+        document.getElementById('liveListDateLabel').textContent = pkt.ddmmyyyy;
+        document.getElementById('tableLogDateLabel').textContent = pkt.ddmmyyyy;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // =========================================================================
+    // STORAGE URL & UTILITY HELPERS
+    // =========================================================================
+    function encodeStoragePath(pathStr) {
+      return String(pathStr || '')
+        .replace(/^\/+|\/+$/g, '')
+        .split('/')
+        .map(part => encodeURIComponent(part))
+        .join('/');
+    }
+
+    function resolveStorageUrl(val, defaultBucket) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (!str) return '';
+      if (str.startsWith('data:') || /^https?:\/\//i.test(str)) return str;
+
+      const clean = str.replace(/^\/+/, '');
+      if (defaultBucket && clean.startsWith(defaultBucket + '/')) {
+        return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(clean)}`;
+      }
+      if (defaultBucket) {
+        return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(defaultBucket)}/${encodeStoragePath(clean)}`;
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(clean)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatPakPhone(num) {
+      const clean = String(num || '').replace(/\D/g, '');
+      if (!clean) return '';
+      if (clean.startsWith('03')) return '92' + clean.substring(1);
+      if (clean.length === 10 && clean.startsWith('3')) return '92' + clean;
+      return clean;
+    }
+
+    function isEmployeeActive(emp) {
+      const st = String(emp.status || emp.emp_status || '').trim().toLowerCase();
+      if (['inactive', 'left', 'resigned', 'terminated', 'dismissed'].includes(st)) return false;
+      return true;
+    }
+
+    function showLoader(title, subtitle = 'Please wait...') {
+      document.getElementById('loaderTitle').textContent = title;
+      document.getElementById('loaderSubtitle').textContent = subtitle;
+      document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+      document.getElementById('globalLoader').style.display = 'none';
+    }
+
+    function playSuccessBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    function getAttendanceMode() {
+      const el = document.querySelector('input[name="attnMode"]:checked');
+      return el ? el.value : 'arrival';
+    }
+
+    function isWhatsAppEnabled() {
+      const el = document.querySelector('input[name="waMode"]:checked');
+      return el ? el.value === 'send' : false;
+    }
+
+    // =========================================================================
+    // INITIALIZATION: SUPABASE, INSTITUTE DATA & AI MODELS
+    // =========================================================================
+    async function initApplication() {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadSentCacheFromStorage();
+
+      await loadInstituteData();
+      await loadTodaysAttendance();
+    }
+
+    async function loadInstituteData() {
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_INSTITUTE)
+          .select('instituteName, waToken, schoolLogo')
+          .order('id', { ascending: true })
+          .limit(1);
+
+        if (error) throw error;
+        if (data && data.length > 0) {
+          const inst = data[0];
+          instituteInfo.name = inst.instituteName || 'Institute Staff Portal';
+          instituteInfo.waToken = (inst.waToken || '').trim();
+          instituteInfo.logo = resolveStorageUrl(inst.schoolLogo, 'Institute Pictures') || inst.schoolLogo || '';
+
+          document.getElementById('hdrSchoolName').textContent = instituteInfo.name;
+          if (instituteInfo.logo) {
+            document.getElementById('hdrSchoolLogo').src = instituteInfo.logo;
+          }
+        }
+      } catch (err) {
+        console.warn('Institute data load warning:', err.message);
+        document.getElementById('hdrSchoolName').textContent = 'Employee Attendance System';
+      }
+    }
+
+    async function loadFaceAIModels() {
+      const dot = document.getElementById('aiDot');
+      const text = document.getElementById('aiText');
+
+      let retries = 0;
+      while (typeof faceapi === 'undefined' && retries < 20) {
+        await new Promise(r => setTimeout(r, 200));
+        retries++;
+      }
+
+      if (typeof faceapi === 'undefined') {
+        dot.className = 'status-dot bg-danger';
+        text.textContent = 'AI Library Failed';
+        return;
+      }
+
+      for (const url of MODEL_URLS) {
+        try {
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(url),
+            faceapi.nets.faceLandmark68Net.loadFromUri(url),
+            faceapi.nets.faceRecognitionNet.loadFromUri(url)
+          ]);
+          modelsLoaded = true;
+          dot.className = 'status-dot bg-info';
+          text.textContent = 'AI Models Ready';
+          return;
+        } catch (err) {
+          console.warn('Model CDN fallback:', url);
+        }
+      }
+
+      dot.className = 'status-dot bg-danger';
+      text.textContent = 'AI Load Error';
+    }
+
+    function switchTab(tab) {
+      stopCamera('enroll');
+      stopCamera('attendance');
+
+      const map = {
+        attendance: { btn: 'tabBtnAttendance', sec: 'attendanceSection' },
+        enroll: { btn: 'tabBtnEnroll', sec: 'enrollSection' },
+        log: { btn: 'tabBtnLog', sec: 'logSection' }
+      };
+
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k].btn).classList.toggle('active', k === tab);
+        document.getElementById(map[k].sec).classList.toggle('d-none', k !== tab);
+      });
+
+      if (tab === 'attendance' || tab === 'log') {
+        loadTodaysAttendance();
+      }
+    }
+
+    function onAttendanceModeChange() {
+      const mode = getAttendanceMode();
+      const label = mode === 'arrival' ? 'Arrival Attendance (Morning)' : 'Departure Attendance (Afternoon)';
+      document.getElementById('lastRecognizedText').textContent = `Active Mode: ${label}`;
+      document.getElementById('lastRecognizedBadge').className = 'badge bg-secondary';
+      document.getElementById('lastRecognizedBadge').textContent = 'Ready';
+    }
+
+    // =========================================================================
+    // TAB 2: EMPLOYEE FACE ENROLLMENT (Separate Bucket; Preserves Profile Photo)
+    // =========================================================================
+    async function fetchEmployeeForEnrollment(e) {
+      if (e) e.preventDefault();
+      const empIdVal = document.getElementById('searchEmpIdInput').value.trim();
+      if (!empIdVal) return;
+
+      showLoader('Searching Employee', `ID ${empIdVal}`);
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_EMPLOYEES)
+          .select('id, emp_id, emp_name, father_name, designation, status, emp_status, contact_no, whatsapp_no, photo, face_descriptor')
+          .eq('emp_id', Number(empIdVal))
+          .limit(1);
+
+        hideLoader();
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          selectedEmployee = null;
+          document.getElementById('empProfileCard').classList.add('d-none');
+          updateSaveButtonState(false);
+          Swal.fire('Not Found', `No employee found with ID ${empIdVal}.`, 'warning');
+          return;
+        }
+
+        selectedEmployee = data[0];
+        renderEmployeeProfileCard(selectedEmployee);
+        updateSaveButtonState(Boolean(latestEnrollDetection));
+      } catch (err) {
+        hideLoader();
+        Swal.fire('Error', err.message || 'Unable to fetch employee details.', 'error');
+      }
+    }
+
+    function renderEmployeeProfileCard(emp) {
+      document.getElementById('empProfileCard').classList.remove('d-none');
+      document.getElementById('cardEmpId').textContent = `ID: ${emp.emp_id}`;
+      document.getElementById('cardEmpName').textContent = emp.emp_name || 'N/A';
+      document.getElementById('cardFatherName').textContent = emp.father_name || 'N/A';
+      document.getElementById('cardDesignation').textContent = emp.designation || '-';
+      document.getElementById('cardEmpStatus').textContent = emp.status || emp.emp_status || 'Active';
+
+      const photoUrl = resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS);
+      document.getElementById('cardExistingPhoto').src = photoUrl || DEFAULT_AVATAR;
+
+      const statusEl = document.getElementById('cardScanStatus');
+      const hasDesc = Array.isArray(emp.face_descriptor) && emp.face_descriptor.length === 128;
+
+      if (hasDesc) {
+        statusEl.textContent = 'Face Status: Registered';
+        statusEl.className = 'small fw-semibold mt-2 text-success';
+      } else {
+        statusEl.textContent = 'Face Status: Not Registered';
+        statusEl.className = 'small fw-semibold mt-2 text-warning';
+      }
+    }
+
+    function updateSaveButtonState(isReady) {
+      const btn = document.getElementById('saveFaceScanBtn');
+      if (isReady && selectedEmployee) {
+        btn.disabled = false;
+        btn.className = 'btn btn-primary-theme fw-semibold px-4';
+      } else {
+        btn.disabled = true;
+        btn.className = 'btn btn-secondary fw-semibold px-4';
+      }
+    }
+
+    async function startCamera(mode) {
+      if (!modelsLoaded) {
+        Swal.fire('Please Wait', 'Facial recognition models are still loading.', 'info');
+        return;
+      }
+
+      const videoEl = mode === 'enroll' ? document.getElementById('enrollVideo') : document.getElementById('attnVideo');
+      const placeholderEl = mode === 'enroll' ? document.getElementById('enrollCamPlaceholder') : document.getElementById('attnCamPlaceholder');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        placeholderEl.classList.add('d-none');
+
+        if (mode === 'enroll') {
+          enrollStream = stream;
+          enrollLoopActive = true;
+          document.getElementById('startEnrollCamBtn').classList.add('d-none');
+          document.getElementById('stopEnrollCamBtn').classList.remove('d-none');
+          runEnrollDetectionLoop();
+        } else {
+          attnStream = stream;
+          attnLoopActive = true;
+          document.getElementById('startAttnCamBtn').classList.add('d-none');
+          document.getElementById('stopAttnCamBtn').classList.remove('d-none');
+          runAttendanceDetectionLoop();
+        }
+      } catch (err) {
+        Swal.fire('Camera Error', 'Please grant camera access permissions in your browser.', 'error');
+      }
+    }
+
+    function stopCamera(mode) {
+      if (mode === 'enroll') {
+        enrollLoopActive = false;
+        latestEnrollDetection = null;
+        if (enrollStream) {
+          enrollStream.getTracks().forEach(t => t.stop());
+          enrollStream = null;
+        }
+        const video = document.getElementById('enrollVideo');
+        video.srcObject = null;
+        const canvas = document.getElementById('enrollOverlay');
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+
+        document.getElementById('enrollCamPlaceholder').classList.remove('d-none');
+        document.getElementById('startEnrollCamBtn').classList.remove('d-none');
+        document.getElementById('stopEnrollCamBtn').classList.add('d-none');
+        document.getElementById('enrollFaceFeedback').textContent = 'Status: Camera stopped.';
+        document.getElementById('enrollFaceFeedback').className = 'small fw-semibold text-muted';
+        updateSaveButtonState(false);
+      } else {
+        attnLoopActive = false;
+        if (attnStream) {
+          attnStream.getTracks().forEach(t => t.stop());
+          attnStream = null;
+        }
+        const video = document.getElementById('attnVideo');
+        video.srcObject = null;
+        const canvas = document.getElementById('attnOverlay');
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+
+        document.getElementById('attnCamPlaceholder').classList.remove('d-none');
+        document.getElementById('startAttnCamBtn').classList.remove('d-none');
+        document.getElementById('stopAttnCamBtn').classList.add('d-none');
+      }
+    }
+
+    async function runEnrollDetectionLoop() {
+      const video = document.getElementById('enrollVideo');
+      const canvas = document.getElementById('enrollOverlay');
+      const feedbackEl = document.getElementById('enrollFaceFeedback');
+      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.42 });
+
+      while (enrollLoopActive) {
+        if (video.readyState >= 2 && video.videoWidth > 0) {
+          try {
+            const displaySize = { width: video.videoWidth, height: video.videoHeight };
+            faceapi.matchDimensions(canvas, displaySize);
+
+            const detections = await faceapi
+              .detectAllFaces(video, detectorOptions)
+              .withFaceLandmarks()
+              .withFaceDescriptors();
+
+            const resized = faceapi.resizeResults(detections, displaySize);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (resized.length === 1) {
+              latestEnrollDetection = detections[0];
+              const box = resized[0].detection.box;
+
+              ctx.strokeStyle = '#10b981';
+              ctx.lineWidth = 3;
+              ctx.strokeRect(box.x, box.y, box.width, box.height);
+              faceapi.draw.drawFaceLandmarks(canvas, resized);
+
+              if (selectedEmployee) {
+                feedbackEl.textContent = `Face locked for ${selectedEmployee.emp_name}. Ready to save.`;
+                feedbackEl.className = 'small fw-bold text-success';
+                updateSaveButtonState(true);
+              } else {
+                feedbackEl.textContent = 'Face detected. Please search and select an employee first.';
+                feedbackEl.className = 'small fw-semibold text-warning';
+                updateSaveButtonState(false);
+              }
+            } else if (resized.length > 1) {
+              latestEnrollDetection = null;
+              updateSaveButtonState(false);
+              feedbackEl.textContent = 'Multiple faces detected. Only one person should be in frame.';
+              feedbackEl.className = 'small fw-semibold text-danger';
+            } else {
+              latestEnrollDetection = null;
+              updateSaveButtonState(false);
+              feedbackEl.textContent = 'Searching for face... Please look straight at the camera.';
+              feedbackEl.className = 'small fw-semibold text-muted';
+            }
+          } catch (err) {
+            console.warn('Enrollment frame error:', err);
+          }
+        }
+        await new Promise(r => setTimeout(r, 180));
+      }
+    }
+
+    async function captureAndSaveEmployeeFace() {
+      if (!selectedEmployee || !latestEnrollDetection) {
+        Swal.fire('Incomplete', 'Please select an employee and position their face in front of the camera.', 'warning');
+        return;
+      }
+
+      const video = document.getElementById('enrollVideo');
+      const empID = selectedEmployee.emp_id;
+      const descriptorArray = Array.from(latestEnrollDetection.descriptor);
+
+      showLoader('Saving Face Profile', `${selectedEmployee.emp_name} (ID: ${empID})`);
+
+      try {
+        // 1. Capture snapshot to separate employee scan bucket (NEVER touches original profile photo)
+        const snapCanvas = document.createElement('canvas');
+        snapCanvas.width = video.videoWidth || 640;
+        snapCanvas.height = video.videoHeight || 480;
+        snapCanvas.getContext('2d').drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+
+        const imageBlob = await new Promise(resolve => snapCanvas.toBlob(resolve, 'image/jpeg', 0.9));
+        const fileName = `${empID}.jpg`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from(BUCKET_EMP_FACE_SCANS)
+          .upload(fileName, imageBlob, { contentType: 'image/jpeg', upsert: true });
+
+        if (uploadError) throw uploadError;
+
+        // 2. Save ONLY the facial descriptor in employee record (preserve existing profile photo column)
+        const { error: updateError } = await supabaseClient
+          .from(TBL_EMPLOYEES)
+          .update({ face_descriptor: descriptorArray })
+          .eq('id', selectedEmployee.id);
+
+        if (updateError) throw updateError;
+
+        selectedEmployee.face_descriptor = descriptorArray;
+        renderEmployeeProfileCard(selectedEmployee);
+        playSuccessBeep();
+        hideLoader();
+
+        Swal.fire('Saved', `Facial profile registered successfully for ${selectedEmployee.emp_name}.`, 'success');
+      } catch (err) {
+        hideLoader();
+        Swal.fire('Save Failed', err.message || 'Could not save facial profile.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: LIVE ATTENDANCE SCANNING (ARRIVAL & DEPARTURE + WHATSAPP)
+    // =========================================================================
+    async function startAttendanceSystem() {
+      const pkt = getPKTDateInfo();
+      if (pkt.isSunday) {
+        const res = await Swal.fire({
+          title: 'Sunday Notice',
+          text: 'Today is Sunday in Pakistan Standard Time. Do you still want to open the attendance scanner?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Open Scanner',
+          cancelButtonText: 'Cancel'
+        });
+        if (!res.isConfirmed) return;
+      }
+
+      if (!modelsLoaded) {
+        Swal.fire('Please Wait', 'AI models are still loading.', 'info');
+        return;
+      }
+
+      showLoader('Loading Staff Profiles', 'Preparing facial matcher...');
+
+      try {
+        const { data: employees, error } = await supabaseClient
+          .from(TBL_EMPLOYEES)
+          .select('id, emp_id, emp_name, father_name, designation, status, emp_status, contact_no, whatsapp_no, photo, face_descriptor');
+
+        if (error) throw error;
+
+        registeredEmployeesMap.clear();
+        const labeledDescriptors = [];
+
+        (employees || []).forEach(emp => {
+          if (!isEmployeeActive(emp)) return;
+          if (emp.emp_id && Array.isArray(emp.face_descriptor) && emp.face_descriptor.length === 128) {
+            const eidStr = String(emp.emp_id);
+            registeredEmployeesMap.set(eidStr, {
+              ...emp,
+              profilePhotoUrl: resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS) || DEFAULT_AVATAR,
+              phone: formatPakPhone(emp.whatsapp_no || emp.contact_no || '')
+            });
+            labeledDescriptors.push(
+              new faceapi.LabeledFaceDescriptors(eidStr, [new Float32Array(emp.face_descriptor)])
+            );
+          }
+        });
+
+        hideLoader();
+
+        if (labeledDescriptors.length === 0) {
+          Swal.fire('No Registered Faces', 'No enrolled staff facial profiles found. Please enroll employees first.', 'warning');
+          return;
+        }
+
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.50);
+        document.getElementById('enrolledFacesCountBadge').textContent = `${labeledDescriptors.length} Registered Faces`;
+
+        await loadTodaysAttendance();
+        onAttendanceModeChange();
+        await startCamera('attendance');
+      } catch (err) {
+        hideLoader();
+        Swal.fire('Error', err.message || 'Unable to start attendance scanner.', 'error');
+      }
+    }
+
+    async function runAttendanceDetectionLoop() {
+      const video = document.getElementById('attnVideo');
+      const canvas = document.getElementById('attnOverlay');
+      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 });
+
+      while (attnLoopActive) {
+        if (video.readyState >= 2 && video.videoWidth > 0 && faceMatcher) {
+          try {
+            const displaySize = { width: video.videoWidth, height: video.videoHeight };
+            faceapi.matchDimensions(canvas, displaySize);
+
+            const detections = await faceapi
+              .detectAllFaces(video, detectorOptions)
+              .withFaceLandmarks()
+              .withFaceDescriptors();
+
+            const resized = faceapi.resizeResults(detections, displaySize);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const mode = getAttendanceMode();
+
+            for (const det of resized) {
+              const match = faceMatcher.findBestMatch(det.descriptor);
+              const box = det.detection.box;
+
+              if (match.label !== 'unknown') {
+                const eidStr = match.label;
+                const emp = registeredEmployeesMap.get(eidStr);
+                const existingRow = attendanceRecordMap.get(eidStr);
+
+                const alreadyDoneForMode = mode === 'arrival'
+                  ? Boolean(existingRow)
+                  : Boolean(existingRow && existingRow.depart_time);
+
+                ctx.strokeStyle = alreadyDoneForMode ? '#d97706' : '#10b981';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+                if (emp) {
+                  processEmployeeAttendance(emp);
+                }
+              } else {
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(box.x, box.y, box.width, box.height);
+              }
+            }
+          } catch (err) {
+            console.warn('Detection frame error:', err);
+          }
+        }
+        await new Promise(r => setTimeout(r, 220));
+      }
+    }
+
+    function updateRecognitionBanner(emp, statusText, badgeText, badgeClass) {
+      document.getElementById('lastRecognizedPhoto').src = emp.profilePhotoUrl || DEFAULT_AVATAR;
+      document.getElementById('lastRecognizedText').textContent = statusText;
+      const badge = document.getElementById('lastRecognizedBadge');
+      badge.className = `badge ${badgeClass}`;
+      badge.textContent = badgeText;
+    }
+
+    // Silent, Non-Blocking, Duplicate-Free Attendance Processor
+    async function processEmployeeAttendance(emp) {
+      const eidStr = String(emp.emp_id);
+      const mode = getAttendanceMode();
+
+      const cachedRow = attendanceRecordMap.get(eidStr);
+      if (mode === 'arrival' && cachedRow) {
+        updateRecognitionBanner(
+          emp,
+          `${emp.emp_name} (ID: ${eidStr}) — Arrival already recorded`,
+          'Recorded',
+          'bg-warning text-dark'
+        );
+        return;
+      }
+      if (mode === 'departure' && cachedRow && cachedRow.depart_time) {
+        updateRecognitionBanner(
+          emp,
+          `${emp.emp_name} (ID: ${eidStr}) — Departure already recorded (${cachedRow.depart_time})`,
+          'Recorded',
+          'bg-warning text-dark'
+        );
+        return;
+      }
+
+      if (inFlightEmployees.has(eidStr)) return;
+      inFlightEmployees.add(eidStr);
+
+      const pkt = getPKTDateInfo();
+
+      try {
+        // Check PostgreSQL date column (YYYY-MM-DD) for today's PKT date (even if marked by another app)
+        const { data: existingRows, error: checkErr } = await supabaseClient
+          .from(TBL_EMP_ATTENDANCE)
+          .select('id, emp_id, attn_date, attn_status, arrival_time, depart_time')
+          .eq('emp_id', Number(emp.emp_id))
+          .eq('attn_date', pkt.yyyymmdd)
+          .limit(1);
+
+        if (checkErr) throw checkErr;
+
+        const existing = existingRows && existingRows.length > 0 ? existingRows[0] : null;
+
+        if (mode === 'arrival') {
+          if (existing) {
+            attendanceRecordMap.set(eidStr, existing);
+            updateRecognitionBanner(
+              emp,
+              `${emp.emp_name} (ID: ${eidStr}) — Already marked for today`,
+              'Already Marked',
+              'bg-warning text-dark'
+            );
+            return;
+          }
+
+          const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
+          const payload = {
+            id: uniqueId,
+            emp_id: Number(emp.emp_id),
+            attn_date: pkt.yyyymmdd,
+            attn_status: 'Present',
+            arrival_time: pkt.time12h,
+            depart_time: null,
+            saveby: 'Face Recognition',
+            timestamp: pkt.fullTimestamp
+          };
+
+          const { error: insertErr } = await supabaseClient
+            .from(TBL_EMP_ATTENDANCE)
+            .insert([payload]);
+
+          if (insertErr) throw insertErr;
+
+          attendanceRecordMap.set(eidStr, payload);
+          playSuccessBeep();
+          updateRecognitionBanner(
+            emp,
+            `${emp.emp_name} (ID: ${eidStr}) — Arrival at ${pkt.time12h}`,
+            'Arrival Marked',
+            'bg-success'
+          );
+
+          enqueueWhatsAppNotification(emp, 'arrival', pkt.ddmmyyyy, pkt.time12h);
+          await loadTodaysAttendance();
+        } else {
+          // DEPARTURE MODE
+          if (existing) {
+            if (existing.depart_time) {
+              attendanceRecordMap.set(eidStr, existing);
+              updateRecognitionBanner(
+                emp,
+                `${emp.emp_name} (ID: ${eidStr}) — Departure already recorded (${existing.depart_time})`,
+                'Already Marked',
+                'bg-warning text-dark'
+              );
+              return;
+            }
+
+            // Update ONLY depart_time on the existing morning record
+            const { error: updateErr } = await supabaseClient
+              .from(TBL_EMP_ATTENDANCE)
+              .update({ depart_time: pkt.time12h })
+              .eq('id', existing.id);
+
+            if (updateErr) throw updateErr;
+
+            existing.depart_time = pkt.time12h;
+            attendanceRecordMap.set(eidStr, existing);
+            playSuccessBeep();
+            updateRecognitionBanner(
+              emp,
+              `${emp.emp_name} (ID: ${eidStr}) — Departure at ${pkt.time12h}`,
+              'Departure Updated',
+              'bg-success'
+            );
+
+            enqueueWhatsAppNotification(emp, 'departure', pkt.ddmmyyyy, pkt.time12h);
+            await loadTodaysAttendance();
+          } else {
+            // No morning record exists yet -> insert single record with Departure time
+            const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
+            const payload = {
+              id: uniqueId,
+              emp_id: Number(emp.emp_id),
+              attn_date: pkt.yyyymmdd,
+              attn_status: 'Present',
+              arrival_time: null,
+              depart_time: pkt.time12h,
+              saveby: 'Face Recognition',
+              timestamp: pkt.fullTimestamp
+            };
+
+            const { error: insertErr } = await supabaseClient
+              .from(TBL_EMP_ATTENDANCE)
+              .insert([payload]);
+
+            if (insertErr) throw insertErr;
+
+            attendanceRecordMap.set(eidStr, payload);
+            playSuccessBeep();
+            updateRecognitionBanner(
+              emp,
+              `${emp.emp_name} (ID: ${eidStr}) — Departure at ${pkt.time12h}`,
+              'Departure Marked',
+              'bg-success'
+            );
+
+            enqueueWhatsAppNotification(emp, 'departure', pkt.ddmmyyyy, pkt.time12h);
+            await loadTodaysAttendance();
+          }
+        }
+      } catch (err) {
+        console.error('Attendance processing error:', err);
+      } finally {
+        inFlightEmployees.delete(eidStr);
+      }
+    }
+
+    // =========================================================================
+    // WHATSAPP BACKGROUND QUEUE (Direct WaSenderAPI Fetch & One-Time Delivery)
+    // =========================================================================
+    function getWaCacheKey(dateStr, mode, empID) {
+      return `emp|${dateStr}|${mode}|${empID}`;
+    }
+
+    function loadSentCacheFromStorage() {
+      try {
+        const pkt = getPKTDateInfo();
+        const raw = localStorage.getItem('wa_emp_sent_log_' + pkt.yyyymmdd);
+        if (raw) {
+          JSON.parse(raw).forEach(k => waSentCache.add(k));
+        }
+      } catch (e) {}
+    }
+
+    function saveSentKeyToStorage(key) {
+      waSentCache.add(key);
+      try {
+        const pkt = getPKTDateInfo();
+        localStorage.setItem('wa_emp_sent_log_' + pkt.yyyymmdd, JSON.stringify([...waSentCache]));
+      } catch (e) {}
+    }
+
+    function updateWaQueuePill() {
+      const pill = document.getElementById('waQueuePill');
+      const text = document.getElementById('waQueueText');
+      if (waQueue.length > 0 || waWorkerRunning) {
+        pill.classList.remove('d-none');
+        text.textContent = `WhatsApp Queue: ${waQueue.length}`;
+      } else {
+        pill.classList.add('d-none');
+      }
+    }
+
+    function enqueueWhatsAppNotification(emp, mode, dateStr, timeStr) {
+      if (!isWhatsAppEnabled()) return;
+      if (!instituteInfo.waToken || !emp.phone) return;
+
+      const cacheKey = getWaCacheKey(dateStr, mode, emp.emp_id);
+      if (waSentCache.has(cacheKey)) return;
+
+      saveSentKeyToStorage(cacheKey);
+
+      const actionTitle = mode === 'arrival' ? 'Staff Arrival Attendance' : 'Staff Departure Attendance';
+      const actionVerb = mode === 'arrival' ? 'Your arrival attendance has been recorded.' : 'Your departure attendance has been recorded.';
+      const timeLabel = mode === 'arrival' ? 'Arrival Time' : 'Departure Time';
+      const desigInfo = emp.designation ? `, ${emp.designation}` : '';
+
+      const messageText =
+        `*${actionTitle}*\n` +
+        `Dear *${emp.emp_name}* (ID: ${emp.emp_id}${desigInfo}),\n` +
+        `${actionVerb}\n\n` +
+        `*Date:* ${dateStr}\n` +
+        `*${timeLabel}:* ${timeStr}\n\n` +
+        `Regards,\n${instituteInfo.name}`;
+
+      waQueue.push({
+        empID: emp.emp_id,
+        phone: emp.phone,
+        messageText,
+        retries: 0
+      });
+
+      updateWaQueuePill();
+      if (!waWorkerRunning) {
+        processWaQueue();
+      }
+    }
+
+    async function dispatchWhatsAppApi(token, phone, text) {
+      try {
+        const clean = String(phone || '').replace(/\D/g, '');
+        if (!clean || clean.length < 10) {
+          return { status: 'error', code: 400, retryAfter: 0, message: 'Invalid phone number' };
+        }
+        const formatted = clean.startsWith('03')
+          ? '+92' + clean.substring(1)
+          : (clean.startsWith('92') ? '+' + clean : '+' + clean);
+
+        const response = await fetch(WASENDER_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + String(token).trim()
+          },
+          body: JSON.stringify({
+            to: formatted,
+            text: String(text || '')
+          })
+        });
+
+        const json = await response.json().catch(() => ({}));
+        if (response.ok && json.success !== false) {
+          return { status: 'success', messageId: (json.data && json.data.msgId) || json.id || '' };
+        }
+
+        const retryAfter = json.retry_after
+          ? Number(json.retry_after)
+          : (json.data && json.data.retry_after ? Number(json.data.retry_after) : 0);
+
+        return {
+          status: 'error',
+          code: response.status,
+          retryAfter,
+          message: json.message || 'API error'
+        };
+      } catch (err) {
+        return { status: 'error', code: 500, retryAfter: 0, message: err.message || 'Network error' };
+      }
+    }
+
+    async function processWaQueue() {
+      waWorkerRunning = true;
+      updateWaQueuePill();
+
+      while (waQueue.length > 0) {
+        const job = waQueue[0];
+        const res = await dispatchWhatsAppApi(instituteInfo.waToken, job.phone, job.messageText);
+
+        const isRateLimit = res && (res.code === 429 || String(res.message || '').toLowerCase().includes('limit'));
+        if (res && res.status !== 'success' && isRateLimit && job.retries < 2) {
+          job.retries++;
+          const waitMs = res.retryAfter > 0 ? (res.retryAfter + 1) * 1000 : 5000;
+          await new Promise(r => setTimeout(r, waitMs));
+          continue;
+        }
+
+        waQueue.shift();
+        updateWaQueuePill();
+
+        if (waQueue.length > 0) {
+          await new Promise(r => setTimeout(r, WA_SEND_DELAY_MS));
+        }
+      }
+
+      waWorkerRunning = false;
+      updateWaQueuePill();
+    }
+
+    // =========================================================================
+    // LOAD & RENDER TODAY'S ATTENDANCE (LIVE LIST & FULL LOG TABLE)
+    // =========================================================================
+    async function loadTodaysAttendance() {
+      if (!supabaseClient) return;
+      const pkt = getPKTDateInfo();
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_EMP_ATTENDANCE)
+          .select('id, emp_id, attn_date, attn_status, arrival_time, depart_time')
+          .eq('attn_date', pkt.yyyymmdd)
+          .order('id', { ascending: false });
+
+        if (error) throw error;
+
+        todaysAttendanceRows = data || [];
+        attendanceRecordMap.clear();
+        todaysAttendanceRows.forEach(r => {
+          const key = String(r.emp_id);
+          if (!attendanceRecordMap.has(key)) {
+            attendanceRecordMap.set(key, r);
+          }
+        });
+
+        const missingIds = todaysAttendanceRows
+          .map(r => Number(r.emp_id))
+          .filter(id => !registeredEmployeesMap.has(String(id)));
+
+        if (missingIds.length > 0) {
+          const { data: extraEmps } = await supabaseClient
+            .from(TBL_EMPLOYEES)
+            .select('emp_id, emp_name, father_name, designation, photo')
+            .in('emp_id', [...new Set(missingIds)]);
+
+          (extraEmps || []).forEach(emp => {
+            registeredEmployeesMap.set(String(emp.emp_id), {
+              ...emp,
+              profilePhotoUrl: resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS) || DEFAULT_AVATAR
+            });
+          });
+        }
+
+        document.getElementById('todayPresentCount').textContent = `${todaysAttendanceRows.length} Recorded`;
+        renderLiveMarkedCards(todaysAttendanceRows);
+        renderAttendanceTable(todaysAttendanceRows);
+      } catch (err) {
+        console.error('Attendance load error:', err);
+      }
+    }
+
+    function renderLiveMarkedCards(rows) {
+      const container = document.getElementById('liveMarkedCardsContainer');
+      if (!rows || rows.length === 0) {
+        container.innerHTML = `<div class="text-center text-muted py-5">No employee attendance recorded yet today.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows.map(row => {
+        const emp = registeredEmployeesMap.get(String(row.emp_id));
+        const photo = emp ? emp.profilePhotoUrl : DEFAULT_AVATAR;
+        const name = emp ? emp.emp_name : `Employee #${row.emp_id}`;
+        const desig = emp && emp.designation ? emp.designation : '';
+
+        return `
+          <div class="feed-item">
+            <div class="d-flex align-items-center gap-2">
+              <img src="${escapeHtml(photo)}" class="avatar-sm" alt="Employee" onerror="this.src='${DEFAULT_AVATAR}'" />
+              <div>
+                <div class="fw-bold text-dark">${escapeHtml(name)} <span class="text-muted fw-normal">#${escapeHtml(row.emp_id)}</span></div>
+                <div class="small text-muted">
+                  ${desig ? `${escapeHtml(desig)} &bull; ` : ''}
+                  In: <strong>${escapeHtml(row.arrival_time || '--')}</strong>
+                  ${row.depart_time ? ` &bull; Out: <strong>${escapeHtml(row.depart_time)}</strong>` : ''}
+                </div>
+              </div>
+            </div>
+            <span class="badge ${row.depart_time ? 'bg-primary' : 'bg-success'}">${row.depart_time ? 'Completed' : (row.attn_status || 'Present')}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAttendanceTable(rows) {
+      const tbody = document.getElementById('attendanceTableBody');
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No attendance records found for today.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(row => {
+        const emp = registeredEmployeesMap.get(String(row.emp_id));
+        const photo = emp ? emp.profilePhotoUrl : DEFAULT_AVATAR;
+        const displayName = emp
+          ? `${emp.emp_name}${emp.designation ? ` (${emp.designation})` : ''}`
+          : `Employee #${row.emp_id}`;
+
+        return `
+          <tr>
+            <td><img src="${escapeHtml(photo)}" class="avatar-sm" alt="Photo" onerror="this.src='${DEFAULT_AVATAR}'" /></td>
+            <td class="fw-bold">${escapeHtml(row.emp_id)}</td>
+            <td class="fw-semibold text-dark">${escapeHtml(displayName)}</td>
+            <td>${escapeHtml(formatDisplayDate(row.attn_date))}</td>
+            <td>${escapeHtml(row.arrival_time || '--')}</td>
+            <td>${escapeHtml(row.depart_time || '--')}</td>
+            <td class="text-center">
+              <span class="badge ${row.attn_status === 'Absent' ? 'bg-danger' : 'bg-success'}">${escapeHtml(row.attn_status || 'Present')}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterAttendanceTable() {
+      const q = document.getElementById('logSearchInput').value.trim().toLowerCase();
+      if (!q) {
+        renderAttendanceTable(todaysAttendanceRows);
+        return;
+      }
+      const filtered = todaysAttendanceRows.filter(r => {
+        const emp = registeredEmployeesMap.get(String(r.emp_id));
+        const name = emp ? `${emp.emp_name} ${emp.father_name} ${emp.designation}`.toLowerCase() : '';
+        return String(r.emp_id).includes(q) || name.includes(q);
+      });
+      renderAttendanceTable(filtered);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      startPKTClock();
+      initApplication();
+      loadFaceAIModels();
+    });
+  </script>
+
+  <!-- Universal Theme Sync -->
+  <script>
+    (function() {
+      const APP_THEMES = {
+        'default': { primary: '#047857', dark: '#065f46', teal: '#0d9488', accent: '#10b981', bgStart: '#f8fafc', bgEnd: '#f1f5f9' },
+        'blue':    { primary: '#0284c7', dark: '#0369a1', teal: '#0d9488', accent: '#38bdf8', bgStart: '#f8fafc', bgEnd: '#f0f9ff' },
+        'red':     { primary: '#be123c', dark: '#9f1239', teal: '#e11d48', accent: '#fb7185', bgStart: '#f8fafc', bgEnd: '#fff1f2' },
+        'purple':  { primary: '#7e22ce', dark: '#6b21a8', teal: '#9333ea', accent: '#c084fc', bgStart: '#f8fafc', bgEnd: '#faf5ff' },
+        'orange':  { primary: '#ea580c', dark: '#c2410c', teal: '#f97316', accent: '#fb923c', bgStart: '#f8fafc', bgEnd: '#fff7ed' },
+        'dark':    { primary: '#334155', dark: '#1e293b', teal: '#475569', accent: '#64748b', bgStart: '#f8fafc', bgEnd: '#e2e8f0' }
+      };
+
+      let themeReceived = false;
+      function applyTheme(name) {
+        const t = APP_THEMES[name];
+        if (!t) return;
+        const r = document.documentElement.style;
+        r.setProperty('--green', t.primary);
+        r.setProperty('--green-dark', t.dark);
+        r.setProperty('--green-light', t.accent);
+        r.setProperty('--teal', t.teal);
+        r.setProperty('--bg-start', t.bgStart);
+        r.setProperty('--bg-end', t.bgEnd);
+      }
+
+      window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'APP_THEME_CHANGE') {
+          themeReceived = true;
+          applyTheme(e.data.theme);
+        }
+      });
+
+      function requestParentTheme() {
+        var w = window;
+        for (var i = 0; i < 6 && w && w !== w.top; i++) {
+          w = w.parent;
+          try { w.postMessage({ type: 'REQUEST_APP_THEME' }, '*'); } catch (err) {}
+        }
+      }
+
+      requestParentTheme();
+      setTimeout(function() { if (!themeReceived) requestParentTheme(); }, 800);
+    })();
+  </script>
+</body>
+</html>
